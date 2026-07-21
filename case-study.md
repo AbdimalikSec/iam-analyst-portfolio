@@ -11,41 +11,40 @@ Every control described here was tested with a real before/after state or a real
 
 ## Table of Contents
 
-1. [Architecture Overview](#architecture-overview)
-2. [Foundation — Organizational Design & Least Privilege](#foundation)
-3. [On-Prem Active Directory — Structure & Lifecycle Automation](#onprem-ad)
-4. [Conditional Access](#conditional-access)
-5. [Access Reviews & Governance](#access-reviews)
-6. [Security Audit](#security-audit)
-7. [Non-Human Identity — App Registrations & a Live Application](#non-human-identity)
-8. [Hybrid Identity — Bridging On-Prem and Cloud](#hybrid-identity)
-9. [Conclusion & Next Steps](#conclusion)
+1. [Architecture Overview](10c04e4d-0acb-41b8-858f-08265dcff448#architecture-overview)
+2. [Foundation — Organizational Design & Least Privilege](10c04e4d-0acb-41b8-858f-08265dcff448#foundation)
+3. [On-Prem Active Directory — Structure & Lifecycle Automation](10c04e4d-0acb-41b8-858f-08265dcff448#onprem-ad)
+4. [Conditional Access](10c04e4d-0acb-41b8-858f-08265dcff448#conditional-access)
+5. [Access Reviews & Governance](10c04e4d-0acb-41b8-858f-08265dcff448#access-reviews)
+6. [Security Audit](10c04e4d-0acb-41b8-858f-08265dcff448#security-audit)
+7. [Non-Human Identity — App Registrations & a Live Application](10c04e4d-0acb-41b8-858f-08265dcff448#non-human-identity)
+8. [Hybrid Identity — Bridging On-Prem and Cloud](10c04e4d-0acb-41b8-858f-08265dcff448#hybrid-identity)
+9. [Conclusion & Next Steps](10c04e4d-0acb-41b8-858f-08265dcff448#conclusion)
 
 ---
 
 ## Architecture Overview
 
-![Complete FashilHack environment architecture](AM-analyst/diagrams/overall_architecture.png)
-*The full environment as it exists today: on-prem AD, the Entra ID tenant, the hybrid bridge connecting them, and the Azure-hosted application.*
+![Complete FashilHack environment architecture](diagrams/overall_architecture.png) _The full environment as it exists today: on-prem AD, the Entra ID tenant, the hybrid bridge connecting them, and the Azure-hosted application._
 
 The build happened in the order below — each stage assumes everything before it already exists:
 
-![Build sequence](../diagrams/roadmap_timeline.png)
+![Build sequence](diagrams/roadmap_timeline.png)
 
 ### Skills covered
 
-| Area | Where it's demonstrated |
+|Area|Where it's demonstrated|
 |---|---|
-| Entra ID users, groups, roles, administrative units | Foundation |
-| Least-privilege delegation (cloud & on-prem) | Foundation, On-Prem AD |
-| Identity lifecycle automation | On-Prem AD |
-| Conditional Access (identity, device, risk, location) | Conditional Access |
-| Identity governance / access reviews | Access Reviews |
-| Security posture assessment | Security Audit |
-| App registrations & permission models | Non-Human Identity |
-| Managed identities & least-privilege RBAC | Non-Human Identity |
-| Hybrid identity / directory sync | Hybrid Identity |
-| Entra Private Network (Application Proxy) | Hybrid Identity |
+|Entra ID users, groups, roles, administrative units|Foundation|
+|Least-privilege delegation (cloud & on-prem)|Foundation, On-Prem AD|
+|Identity lifecycle automation|On-Prem AD|
+|Conditional Access (identity, device, risk, location)|Conditional Access|
+|Identity governance / access reviews|Access Reviews|
+|Security posture assessment|Security Audit|
+|App registrations & permission models|Non-Human Identity|
+|Managed identities & least-privilege RBAC|Non-Human Identity|
+|Hybrid identity / directory sync|Hybrid Identity|
+|Entra Private Network (Application Proxy)|Hybrid Identity|
 
 ---
 
@@ -57,10 +56,10 @@ Before any policy or automation was built, the tenant's organizational structure
 
 The tenant is organized around two departments, each represented by both a security group and an administrative unit (AU):
 
-| Department | Entra Group | Administrative Unit | Function |
+|Department|Entra Group|Administrative Unit|Function|
 |---|---|---|---|
-| IT | `it-department` | `it-unit` | Internal systems, security tooling, the future on-prem/hybrid bridge |
-| HR | `hr-department` | `hr-unit` | People operations — onboarding, employee records |
+|IT|`it-department`|`it-unit`|Internal systems, security tooling, the future on-prem/hybrid bridge|
+|HR|`hr-department`|`hr-unit`|People operations — onboarding, employee records|
 
 Access is layered on top of that structure by person:
 
@@ -69,7 +68,7 @@ Access is layered on top of that structure by person:
 - **razan** (HR) — regular user, intentionally no admin rights. Exists as a realistic test subject for later governance work.
 - **breakglass-admin** — a standing Global Administrator account that exists entirely outside the normal org chart, deliberately excluded from every Conditional Access policy, with credentials stored outside this tenant. Its purpose: guarantee there is always one account that can't be locked out by the tenant's own security policies in a misconfiguration scenario.
 
-![Access and delegation model](../diagrams/delegation_model.png)
+![Access and delegation model](diagrams/delegation_model.png)
 
 ### The AU-membership trap
 
@@ -83,17 +82,13 @@ Assigning the scoped role alone isn't enough. Without also adding `stager` as a 
 
 ### Evidence
 
-> 📌 **`stager-role-assignment.png`** — Entra admin center → Roles and administrators → User Administrator, showing `stager` assigned with scope set to `it-unit` (not tenant-wide).
-> Save to: `screenshots/01-foundation/stager-role-assignment.png`
+![stager assigned User Administrator, scoped to it-unit](screenshots/01-foundation/stager-role-assignment.png) _Entra admin center → Roles and administrators → User Administrator, showing `stager` assigned with scope set to `it-unit` (not tenant-wide)._
 
-> 📌 **`it-unit-members.png`** — Admin Units → `it-unit` → Users tab, showing `stager` listed as a direct member — the actual proof the AU-membership requirement was understood, not just the role assignment.
-> Save to: `screenshots/01-foundation/it-unit-members.png`
+![stager listed as a direct member of it-unit](screenshots/01-foundation/it-unit-members.png) _Admin Units → `it-unit` → Users tab, showing `stager` listed as a direct member — the actual proof the AU-membership requirement was understood, not just the role assignment._
 
-> 📌 **`breakglass-role-assignment.png`** — `breakglass-admin`'s Global Administrator role shown as Active, plus (if available) the Conditional Access exclusion list showing this account excluded from every policy.
-> Save to: `screenshots/01-foundation/breakglass-role-assignment.png`
+![breakglass-admin's Global Administrator role, active](screenshots/01-foundation/breakglass-role-assignment.png) _`breakglass-admin`'s Global Administrator role shown as Active._
 
-> 📌 **`licenses-p2-active.png`** — Entra admin center → Licenses → All products, showing Microsoft Entra ID P2 active and assigned.
-> Save to: `screenshots/01-foundation/licenses-p2-active.png`
+> ⚠️ **Missing evidence:** no screenshot on file yet for Microsoft Entra ID P2 licensing (Entra admin center → Licenses → All products). Capture and add as `screenshots/01-foundation/licenses-p2-active.png` when available.
 
 ---
 
@@ -109,7 +104,7 @@ The lab was originally built as a two-branch organization (HQ + Branch Office, e
 
 Pre-existing loose security groups sitting at the domain root (`GG-hq-staff`, `GG-br-staff`, `GG-IT-helpdesk`, `GG-IT-ADMINS`) were relocated into a new `Groups` OU for consistency. One exception was left deliberately untouched: a pre-existing `IT-ADMINS` OU containing a legacy group and a stale account (`it.admin` — later flagged in the security audit below) was left in place, since it predated this build and wasn't part of its defined scope. Cleaning up everything the build touches, and documenting-but-leaving what it doesn't, was the deliberate line drawn here.
 
-![On-prem OU and group structure](../diagrams/onprem_ou_structure.png)
+![On-prem OU and group structure](diagrams/onprem_ou_structure.png)
 
 ### Delegation — proven, not just configured
 
@@ -122,12 +117,12 @@ Pre-existing loose security groups sitting at the domain root (`GG-hq-staff`, `G
 
 ### Lifecycle automation
 
-| File | Role | What it does |
+|File|Role|What it does|
 |---|---|---|
-| `employees.csv` | Data source | Sample employee records: name, department, job title |
-| `New-EmployeeAccount.ps1` | Joiner | Reads the CSV, creates each user in the correct OU, adds them to the matching security group |
-| `Update-EmployeeRole.ps1` | Mover | Removes a user from their current department group, moves their AD object, adds them to the new group |
-| `Remove-EmployeeAccount.ps1` | Leaver | Disables the account, strips group memberships, moves it to `Disabled Accounts` |
+|`employees.csv`|Data source|Sample employee records: name, department, job title|
+|`New-EmployeeAccount.ps1`|Joiner|Reads the CSV, creates each user in the correct OU, adds them to the matching security group|
+|`Update-EmployeeRole.ps1`|Mover|Removes a user from their current department group, moves their AD object, adds them to the new group|
+|`Remove-EmployeeAccount.ps1`|Leaver|Disables the account, strips group memberships, moves it to `Disabled Accounts`|
 
 All three were verified with real before/after states, not just run-and-assume: the Joiner script was run against the full CSV and all 4 users were confirmed in the right place; the Mover script was verified on `yali` (confirmed in IT before, confirmed in HR after); the Leaver script was verified on `dmohamed` (confirmed enabled/in-HR before, confirmed disabled/stripped/in `Disabled Accounts` after).
 
@@ -138,29 +133,33 @@ All three were verified with real before/after states, not just run-and-assume: 
 
 ### Evidence
 
-> 📌 **`network-two-site-vs-single-site.png`** — Both network diagrams (original two-site design, consolidated single-site design) side by side.
-> Save to: `screenshots/02-onprem-ad/network-two-site-vs-single-site.png`
+> ⚠️ **Missing evidence:** no side-by-side network diagram (two-site vs. consolidated single-site) is on file. This is a diagram, not a screenshot — pair with `overall_architecture.png` if you want to add it. Add as `diagrams/network_two_site_vs_single_site.png` when created.
 
-> 📌 **`ou-cleanup-before-after.png`** — Domain root before (loose groups) and after (groups relocated into `Groups` OU).
-> Save to: `screenshots/02-onprem-ad/ou-cleanup-before-after.png`
+![OU and group structure created](screenshots/02-onprem-ad/created-ou-and-groups.png) _Domain root structure after `Groups` OU and department OUs were created._
 
-> 📌 **`delegation-wizard-config.png`** — The Delegation of Control wizard's task-selection screen for `GG-IT-ADMINS` scoped to the IT OU.
-> Save to: `screenshots/02-onprem-ad/delegation-wizard-config.png`
+![Department security groups created](screenshots/02-onprem-ad/created-department-groups.png) _IT and HR department security groups created._
 
-> 📌 **`delegation-proof-4x.png`** — The four-screenshot set: create-succeeds-in-IT, create-fails-in-HR, reset-succeeds-in-IT, reset-fails-in-HR. This set is the actual proof the boundary works.
-> Save to: `screenshots/02-onprem-ad/delegation-proof-4x.png`
+![Delegation of Control wizard, scoped to GG-IT-ADMINS](screenshots/02-onprem-ad/delegation-wizard-config.png) _The Delegation of Control wizard's task-selection screen for `GG-IT-ADMINS` scoped to the IT OU._
 
-> 📌 **`joiner-output.png`** — Console output showing all 4 users created, plus a `Get-ADUser` query confirming placement.
-> Save to: `screenshots/02-onprem-ad/joiner-output.png`
+**Delegation proof — the four-shot set:**
 
-> 📌 **`mover-before-after.png`** — `yali`'s OU/group before (IT) and after (HR).
-> Save to: `screenshots/02-onprem-ad/mover-before-after.png`
+![Create user in IT OU — succeeds](screenshots/02-onprem-ad/delegation-proof-create-it-succeeds.png) ![Create user in HR OU — access denied](screenshots/02-onprem-ad/delegation-proof-create-hr-denied.png) ![Reset password in IT OU — succeeds](screenshots/02-onprem-ad/delegation-proof-reset-it-succeeds.png) ![Reset password in HR OU — access denied](screenshots/02-onprem-ad/delegation-proof-reset-hr-denied.png) _The four-screenshot set: create-succeeds-in-IT, create-fails-in-HR, reset-succeeds-in-IT, reset-fails-in-HR — the actual proof the boundary works._
 
-> 📌 **`leaver-before-after.png`** — `dmohamed`'s state before (enabled, in HR) and after (disabled, in Disabled Accounts, groups stripped).
-> Save to: `screenshots/02-onprem-ad/leaver-before-after.png`
+![Employee CSV data source](screenshots/02-onprem-ad/created-employee-csv.png) _Sample `employees.csv` used as the data source for the Joiner script._
 
-> 📌 **`troubleshooting-errors.png`** — The DC01 logon-restriction error, the "domain isn't available" error, and `ipconfig /all` after the fix.
-> Save to: `screenshots/02-onprem-ad/troubleshooting-errors.png`
+![Joiner script console output](screenshots/02-onprem-ad/joiner-script-output.png) _Console output showing all 4 users created by `New-EmployeeAccount.ps1`._
+
+![Users confirmed created in AD](screenshots/02-onprem-ad/joiner-confirmed-in-dc.png) _`Get-ADUser` query confirming all 4 users placed in the correct OU._
+
+![Mover script — Update-EmployeeRole.ps1](screenshots/02-onprem-ad/mover-script.png) _`Update-EmployeeRole.ps1` moving `yali` from IT to HR._
+
+![yali moved from IT to HR — before/after](screenshots/02-onprem-ad/mover-before-after.png) _`yali`'s OU/group before (IT) and after (HR)._
+
+![Leaver script — Remove-EmployeeAccount.ps1](screenshots/02-onprem-ad/leaver-script.png) _`Remove-EmployeeAccount.ps1` disabling and stripping `dmohamed`._
+
+![dmohamed disabled and stripped — before/after](screenshots/02-onprem-ad/leaver-before-after.png) _`dmohamed`'s state before (enabled, in HR) and after (disabled, in Disabled Accounts, groups stripped)._
+
+> ⚠️ **Missing evidence:** no screenshots on file for the DC01 interactive-logon error or the "domain isn't available" / `ipconfig` fix. Add as `screenshots/02-onprem-ad/troubleshooting-errors.png` when captured.
 
 ---
 
@@ -170,24 +169,24 @@ All three were verified with real before/after states, not just run-and-assume: 
 
 Every policy excludes the dedicated break-glass account, so a Conditional Access misconfiguration can never lock out every administrator at once.
 
-| Policy | Targets | Requires | Status |
+|Policy|Targets|Requires|Status|
 |---|---|---|---|
-| CA001 — Require MFA, All Users | All users | Multifactor authentication | **On — enforced & verified live** |
-| CA002 — Block Non-Compliant Devices | Pilot group | Device marked compliant (Intune) | Report-only — Intune blocker |
-| CA003 — Session Controls, Risky Sign-in | Pilot group | MFA + tightened re-auth on risk | Report-only — not yet triggered |
-| CA004 — Restrict Admin Portal by Country | Global Admin role | Blocked outside trusted country | Report-only — not yet triggered |
+|CA001 — Require MFA, All Users|All users|Multifactor authentication|**On — enforced & verified live**|
+|CA002 — Block Non-Compliant Devices|Pilot group|Device marked compliant (Intune)|Report-only — Intune blocker|
+|CA003 — Session Controls, Risky Sign-in|Pilot group|MFA + tightened re-auth on risk|Report-only — not yet triggered|
+|CA004 — Restrict Admin Portal by Country|Global Admin role|Blocked outside trusted country|Report-only — not yet triggered|
 
 ### CA001 — Require MFA for all users
 
-Without MFA, a single stolen or guessed password is enough for full account access — the most common initial access vector in real breaches. Validated in strict order: piloted on a test group in report-only (confirming both a *Success* and a *User action required* outcome in the sign-in log), expanded to **All users**, switched **On**, then verified live — signing in as `saacid` triggered a genuine Microsoft Authenticator approval prompt, not a simulation. This is the one fully proven, fully enforced policy in this build.
+Without MFA, a single stolen or guessed password is enough for full account access — the most common initial access vector in real breaches. Validated in strict order: piloted on a test group in report-only (confirming both a _Success_ and a _User action required_ outcome in the sign-in log), expanded to **All users**, switched **On**, then verified live — signing in as `saacid` triggered a genuine Microsoft Authenticator approval prompt, not a simulation. This is the one fully proven, fully enforced policy in this build.
 
 ### CA002 — Block non-compliant devices
 
-A correct password and completed MFA don't matter if the device itself is unmanaged or compromised. Scoping was proven correct (in-scope accounts evaluated as *Report-only: Failure*; out-of-scope accounts evaluated as *Not applied*). The honest, unresolved blocker: Intune's Devices page does not yet list the test device, so the compliance check itself — not just the scoping — can't yet be validated as a real pass/fail. This is a genuine infrastructure gap, documented rather than worked around, and CA002 stays in report-only until Intune enrollment is resolved.
+A correct password and completed MFA don't matter if the device itself is unmanaged or compromised. Scoping was proven correct (in-scope accounts evaluated as _Report-only: Failure_; out-of-scope accounts evaluated as _Not applied_). The honest, unresolved blocker: Intune's Devices page does not yet list the test device, so the compliance check itself — not just the scoping — can't yet be validated as a real pass/fail. This is a genuine infrastructure gap, documented rather than worked around, and CA002 stays in report-only until Intune enrollment is resolved.
 
 ### CA003 & CA004 — risk-based session control and country restriction
 
-Both are built and correctly scoped but haven't yet observed a real triggering event — CA003 shows *Not applied* since no sign-in has been flagged risky yet; CA004 shows *Not applied* since no admin sign-in has occurred from outside the trusted country yet. The plan for both: trigger a genuine event via a personal VPN/anonymized-IP test, confirm the real evaluation, then flip each to enforced — the same discipline already applied to CA001 and CA002 before either was touched.
+Both are built and correctly scoped but haven't yet observed a real triggering event — CA003 shows _Not applied_ since no sign-in has been flagged risky yet; CA004 shows _Not applied_ since no admin sign-in has occurred from outside the trusted country yet. The plan for both: trigger a genuine event via a personal VPN/anonymized-IP test, confirm the real evaluation, then flip each to enforced — the same discipline already applied to CA001 and CA002 before either was touched.
 
 ### Key decisions and why
 
@@ -197,20 +196,17 @@ Both are built and correctly scoped but haven't yet observed a real triggering e
 
 ### Evidence
 
-> 📌 **`ca001-config-both-stages.png`** — CA001's configuration at both stages: scoped to the pilot group (pre-expansion) and expanded to All users with State: On.
-> Save to: `screenshots/03-conditional-access/ca001-config-both-stages.png`
+![CA001 scoped to pilot group, report-only](screenshots/03-conditional-access/ca001-config-pilot.png) _CA001 scoped to the CA-test pilot group, in report-only, before expansion._
 
-> 📌 **`ca001-live-mfa-prompt.png`** — The real, live Authenticator approval prompt triggered signing in as `saacid`.
-> Save to: `screenshots/03-conditional-access/ca001-live-mfa-prompt.png`
+![CA001 expanded to All users, State: On](screenshots/03-conditional-access/ca001-config-allusers-on.png) _CA001 expanded to All users with State: On, after pilot verification._
 
-> 📌 **`signin-log-ca-tab-all-policies.png`** — A single sign-in event's Conditional Access tab showing all 4 policies' evaluation results side by side.
-> Save to: `screenshots/03-conditional-access/signin-log-ca-tab-all-policies.png`
+![Live Authenticator MFA prompt for saacid](screenshots/03-conditional-access/ca001-live-mfa-prompt.png) _The real, live Authenticator approval prompt triggered signing in as `saacid`._
 
-> 📌 **`intune-device-missing.png`** — Intune admin center's Devices page showing the missing-device warning — the evidence behind the documented CA002 blocker.
-> Save to: `screenshots/03-conditional-access/intune-device-missing.png`
+![Sign-in log confirming MFA success](screenshots/03-conditional-access/signin-log-mfa-success.png) _Sign-in log entry confirming MFA success for CA001._
 
-> 📌 **`ca-policies-list-all4.png`** — Conditional Access → Policies list, showing all 4 policies and their current states in one view.
-> Save to: `screenshots/03-conditional-access/ca-policies-list-all4.png`
+![CA002–CA004 evaluation status in sign-in log](screenshots/03-conditional-access/signin-log-ca2-ca3-ca4-status.png) _Sign-in log Conditional Access tab showing CA002 report-only failure (Intune blocker), CA003 and CA004 not applied._
+
+> ⚠️ **Missing evidence:** no screenshot on file for the Intune Devices page showing the missing test device, or for the full 4-policy list view (Conditional Access → Policies). Add as `screenshots/03-conditional-access/intune-device-missing.png` and `screenshots/03-conditional-access/ca-policies-list-all4.png` when captured.
 
 ---
 
@@ -218,44 +214,39 @@ Both are built and correctly scoped but haven't yet observed a real triggering e
 
 **A real, end-to-end Microsoft Entra Access Review against `hr-department` — proving access can be re-evaluated and revoked through a governed process, not just granted once and left alone.**
 
-Organizational design and Conditional Access both answer "who *should* have access." This is the part that answers the question neither of those can: does that access *still* make sense, later, in practice?
+Organizational design and Conditional Access both answer "who _should_ have access." This is the part that answers the question neither of those can: does that access _still_ make sense, later, in practice?
 
 ### What was done
 
 1. **Configured the review** — Teams + Groups → `hr-department`, scope: all users, reviewer: `abdimalikyuusuf` (self-review, a documented lab simplification), one-time, auto-apply enabled, decision helpers based on "no sign-in within 30 days," justification required.
 2. **Located the correct decision interface** — the admin center's Results page is an oversight view with no functional Approve/Deny controls, even for a Global Administrator. The real reviewer decision interface is the separate site, `myaccess.microsoft.com`.
-3. **Made the decision** — `razan` showed a recommendation of *Approve* ("signed in within the last 30 days"). The reviewer selected **Deny** anyway, with a documented justification, deliberately overriding the automated recommendation — demonstrating that a recommendation is a signal, not an automatic outcome.
-4. **Closed the review and triggered enforcement** — since the scheduled end date hadn't arrived, *Apply* remained disabled. *Stop* was used instead, ending the review immediately and triggering Auto-apply to execute the recorded Deny decision right away.
-5. **Verified the outcome twice** — the Results tab showed *Outcome: Denied*; the Overview tab showed *Review status: Complete*; and — the real proof — `hr-department`'s member list, checked directly, showed **0 group members found**.
+3. **Made the decision** — `razan` showed a recommendation of _Approve_ ("signed in within the last 30 days"). The reviewer selected **Deny** anyway, with a documented justification, deliberately overriding the automated recommendation — demonstrating that a recommendation is a signal, not an automatic outcome.
+4. **Closed the review and triggered enforcement** — since the scheduled end date hadn't arrived, _Apply_ remained disabled. _Stop_ was used instead, ending the review immediately and triggering Auto-apply to execute the recorded Deny decision right away.
+5. **Verified the outcome twice** — the Results tab showed _Outcome: Denied_; the Overview tab showed _Review status: Complete_; and — the real proof — `hr-department`'s member list, checked directly, showed **0 group members found**.
 
 ### Key decisions and why
 
 - **Manually overriding an Approve recommendation.** The build's compressed timeline made a naturally-aged stale account impractical to produce. Documenting this as a deliberate override, rather than presenting it as an organic catch, additionally proves reviewer judgment matters even when automation disagrees.
-- **Using Stop instead of waiting for the scheduled end date.** *Apply* only activates on a completed review; *Stop* is the correct, supported way to end a review early and trigger the same Auto-apply behavior.
+- **Using Stop instead of waiting for the scheduled end date.** _Apply_ only activates on a completed review; _Stop_ is the correct, supported way to end a review early and trigger the same Auto-apply behavior.
 - **Verifying at the group-membership level, not just the review's results screen.** A "Denied" outcome in a log isn't the same as access actually being revoked.
 
 ### Evidence
 
-> 📌 **`before-razan-existed.png`** — `hr-department` → Members, showing `razan` present before the decision was applied.
-> Save to: `screenshots/04-access-reviews/before-razan-existed.png`
+![razan present in hr-department before the review](screenshots/04-access-reviews/before-razan-existed.png) _`hr-department` → Members, showing `razan` present before the decision was applied._
 
-> 📌 **`myaccess-showing-razan-approve.png`** — The reviewer-facing `myaccess.microsoft.com` view, showing `razan` with the automated Approve recommendation, prior to any decision.
-> Save to: `screenshots/04-access-reviews/myaccess-showing-razan-approve.png`
+![razan's last sign-in date, used for the recommendation](screenshots/04-access-reviews/razan-last-signin.png) _`razan`'s last recorded sign-in, the basis for the automated recommendation._
 
-> 📌 **`selecting-deny-with-reason.png`** — The decision panel showing Deny selected and the typed justification, prior to submission.
-> Save to: `screenshots/04-access-reviews/selecting-deny-with-reason.png`
+![myaccess.microsoft.com showing razan as recommended Approve](screenshots/04-access-reviews/myaccess-showing-razan-approve.png) _The reviewer-facing `myaccess.microsoft.com` view, showing `razan` with the automated Approve recommendation, prior to any decision._
 
-> 📌 **`decision-denied-confirmed.png`** — The reviewer-facing view after submission, confirming Decision: Denied.
-> Save to: `screenshots/04-access-reviews/decision-denied-confirmed.png`
+![Selecting Deny with a written justification](screenshots/04-access-reviews/selecting-deny-with-reason.png) _The decision panel showing Deny selected and the typed justification, prior to submission._
 
-> 📌 **`outcome-denied-in-entra.png`** — The admin center's Results tab, confirming the same Denied outcome from the oversight side.
-> Save to: `screenshots/04-access-reviews/outcome-denied-in-entra.png`
+![Decision confirmed as Denied](screenshots/04-access-reviews/decision-denied-confirmed.png) _The reviewer-facing view after submission, confirming Decision: Denied._
 
-> 📌 **`review-active-then-complete.png`** — Before/after pair: Overview tab showing Active with a disabled Apply button, then Complete after clicking Stop.
-> Save to: `screenshots/04-access-reviews/review-active-then-complete.png`
+![Denied outcome shown in Entra admin center](screenshots/04-access-reviews/outcome-denied-in-entra.png) _The admin center's Results tab, confirming the same Denied outcome from the oversight side._
 
-> 📌 **`razan-removed-from-group.png`** — `hr-department` → Members, showing 0 group members found. The single most important screenshot in this section.
-> Save to: `screenshots/04-access-reviews/razan-removed-from-group.png`
+![Review active, Apply disabled, before Stop](screenshots/04-access-reviews/review-active-before-stop.png) ![Review marked Complete, after Stop](screenshots/04-access-reviews/review-complete-after-stop.png) _Before/after pair: Overview tab showing Active with a disabled Apply button, then Complete after clicking Stop._
+
+![razan removed — 0 group members found](screenshots/04-access-reviews/razan-removed-from-group.png) _`hr-department` → Members, showing 0 group members found. The single most important screenshot in this section._
 
 ---
 
@@ -271,68 +262,58 @@ On-prem findings were gathered via direct PowerShell against the domain controll
 
 ### Summary of findings
 
-| # | Finding | Environment | Risk | Status |
+|#|Finding|Environment|Risk|Status|
 |---|---|---|---|---|
-| 1 | On-prem password minimum length below modern baseline (7 vs. recommended 8+) | On-Prem AD | Medium | Action needed |
-| 2 | Two enabled on-prem accounts inactive 90+ days (`br.abdalla`, `it.admin`) | On-Prem AD | Medium | Action needed |
-| 3 | Group membership reviewed — no abnormal sprawl beyond expected defaults | On-Prem AD | Low | Compliant |
-| 4 | SMBv1 confirmed disabled | On-Prem AD | Low | Compliant |
-| 5 | RDP confirmed disabled at the firewall | On-Prem AD | Low | Compliant |
-| 6 | No user-created SPNs present; Kerberoasting path not applicable | On-Prem AD | Low | Not applicable |
-| 7 | Entra password protection configured with custom banned list, extended to on-prem | Entra ID | Low | Compliant |
-| 8 | MFA registration coverage: 80% (4 of 5); break-glass account intentionally excluded | Entra ID | Low | Compliant |
-| 9 | One stale Entra account identified and remediated via access review (see above) | Entra ID | Low | Remediated |
-| 10 | 3 of 4 Conditional Access policies remain report-only, pending real trigger events | Entra ID | Medium | Action needed |
+|1|On-prem password minimum length below modern baseline (7 vs. recommended 8+)|On-Prem AD|Medium|Action needed|
+|2|Two enabled on-prem accounts inactive 90+ days (`br.abdalla`, `it.admin`)|On-Prem AD|Medium|Action needed|
+|3|Group membership reviewed — no abnormal sprawl beyond expected defaults|On-Prem AD|Low|Compliant|
+|4|SMBv1 confirmed disabled|On-Prem AD|Low|Compliant|
+|5|RDP confirmed disabled at the firewall|On-Prem AD|Low|Compliant|
+|6|No user-created SPNs present; Kerberoasting path not applicable|On-Prem AD|Low|Not applicable|
+|7|Entra password protection configured with custom banned list, extended to on-prem|Entra ID|Low|Compliant|
+|8|MFA registration coverage: 80% (4 of 5); break-glass account intentionally excluded|Entra ID|Low|Compliant|
+|9|One stale Entra account identified and remediated via access review (see above)|Entra ID|Low|Remediated|
+|10|3 of 4 Conditional Access policies remain report-only, pending real trigger events|Entra ID|Medium|Action needed|
 
 ### Detailed findings — On-Premises Active Directory
 
-**Finding 1 — Password minimum length below modern baseline** · Risk: **Medium**
-`Get-ADDefaultDomainPasswordPolicy` shows `MinPasswordLength = 7`. NIST SP 800-63B recommends a minimum of 8, with length prioritized over complexity or forced rotation. Complexity is enabled and password history is retained for 24 changes, both appropriate. **Recommendation:** increase `MinPasswordLength` to at least 8, ideally 12+; consider extending `MaxPasswordAge` once MFA coverage reaches on-prem authentication.
+**Finding 1 — Password minimum length below modern baseline** · Risk: **Medium** `Get-ADDefaultDomainPasswordPolicy` shows `MinPasswordLength = 7`. NIST SP 800-63B recommends a minimum of 8, with length prioritized over complexity or forced rotation. Complexity is enabled and password history is retained for 24 changes, both appropriate. **Recommendation:** increase `MinPasswordLength` to at least 8, ideally 12+; consider extending `MaxPasswordAge` once MFA coverage reaches on-prem authentication.
 
-![Password policy output](../screenshots/05-security-audit/password_policy.png)
+![Password policy output](screenshots/05-security-audit/on-prem/password-policy.png)
 
-**Finding 2 — Enabled accounts inactive 90+ days** · Risk: **Medium**
-Two enabled accounts show no sign-in activity within the last 90 days: `br.abdalla` (last logon 2/2/2026) and `it.admin` (no recorded last-logon date at all). **Recommendation:** confirm with account owners whether either is still required; disable and move to `Disabled Accounts` if not, consistent with the lifecycle pattern already built above.
+**Finding 2 — Enabled accounts inactive 90+ days** · Risk: **Medium** Two enabled accounts show no sign-in activity within the last 90 days: `br.abdalla` (last logon 2/2/2026) and `it.admin` (no recorded last-logon date at all). **Recommendation:** confirm with account owners whether either is still required; disable and move to `Disabled Accounts` if not, consistent with the lifecycle pattern already built above.
 
-![Stale accounts output](../screenshots/05-security-audit/stale_accounts.png)
+![Stale accounts output](screenshots/05-security-audit/on-prem/stale-accounts.png)
 
-**Finding 3 — Group membership review** · Risk: **Low**
-No group shows an unusual or disproportionate membership count. Domain Admins currently holds 2 members. **Recommendation:** none immediate; re-run this check quarterly as the domain grows.
+**Finding 3 — Group membership review** · Risk: **Low** No group shows an unusual or disproportionate membership count. Domain Admins currently holds 2 members. **Recommendation:** none immediate; re-run this check quarterly as the domain grows.
 
-![Group sprawl output](../screenshots/05-security-audit/Group_sprawl.png)
+![Group sprawl output](screenshots/05-security-audit/on-prem/group-sprawl.png)
 
-**Finding 4 — SMBv1 protocol status** · Risk: **Low**
-Confirmed disabled: `EnableSMB1Protocol = False`. **Recommendation:** none required — maintain as part of any future server rebuild.
+**Finding 4 — SMBv1 protocol status** · Risk: **Low** Confirmed disabled: `EnableSMB1Protocol = False`. **Recommendation:** none required — maintain as part of any future server rebuild.
 
-![SMBv1 disabled output](../screenshots/05-security-audit/smbv1_is_disabled.png)
+![SMBv1 disabled output](screenshots/05-security-audit/on-prem/smbv1-disabled.png)
 
-**Finding 5 — RDP exposure at the firewall** · Risk: **Low**
-All three Remote Desktop rule categories show `Enabled = False`. **Recommendation:** none required. If enabled in future, scope to specific admin source IPs and require NLA.
+**Finding 5 — RDP exposure at the firewall** · Risk: **Low** All three Remote Desktop rule categories show `Enabled = False`. **Recommendation:** none required. If enabled in future, scope to specific admin source IPs and require NLA.
 
-![RDP disabled output](../screenshots/05-security-audit/rdp_disabled.png)
+![RDP disabled output](screenshots/05-security-audit/on-prem/rdp-disabled.png)
 
-**Finding 6 — Kerberoasting exposure via Service Principal Names** · Risk: **Low**
-Only the built-in `krbtgt` account (SPN: `kadmin/changepw`) was returned — a default Kerberos infrastructure account, not a user-created service account. **Recommendation:** none required; re-run whenever a new service account is created.
+**Finding 6 — Kerberoasting exposure via Service Principal Names** · Risk: **Low** Only the built-in `krbtgt` account (SPN: `kadmin/changepw`) was returned — a default Kerberos infrastructure account, not a user-created service account. **Recommendation:** none required; re-run whenever a new service account is created.
 
-![SPN exposure output](../screenshots/05-security-audit/SPN_exposure.png)
+![SPN exposure output](screenshots/05-security-audit/on-prem/spn-exposure.png)
 
 ### Detailed findings — Microsoft Entra ID
 
-**Finding 7 — Entra password protection configuration** · Risk: **Low**
-A custom banned password list has been configured with organization-specific terms, and password protection has been extended to cover the on-premises AD domain (lockout threshold: 3, lockout duration: 60s). **Recommendation:** none required — proactively extending cloud-based protection to on-prem ahead of hybrid sync is good practice.
+**Finding 7 — Entra password protection configuration** · Risk: **Low** A custom banned password list has been configured with organization-specific terms, and password protection has been extended to cover the on-premises AD domain (lockout threshold: 3, lockout duration: 60s). **Recommendation:** none required — proactively extending cloud-based protection to on-prem ahead of hybrid sync is good practice.
 
-![Password protection output](../screenshots/05-security-audit/password_protection.png)
+![Password protection output](screenshots/05-security-audit/tenant-cloud/password-protection.png)
 
-**Finding 8 — MFA registration coverage** · Risk: **Low**
-4 of 5 Entra users have registered an MFA method (80%). The one unregistered account is the dedicated break-glass account, intentionally excluded by design (see Foundation section above). **Recommendation:** none required — this is a documented exception, not a coverage gap.
+**Finding 8 — MFA registration coverage** · Risk: **Low** 4 of 5 Entra users have registered an MFA method (80%). The one unregistered account is the dedicated break-glass account, intentionally excluded by design (see Foundation section above). **Recommendation:** none required — this is a documented exception, not a coverage gap.
 
-![MFA registration coverage output](../screenshots/05-security-audit/MFA_registration_coverage.png)
+![MFA registration coverage output](screenshots/05-security-audit/tenant-cloud/mfa-registration-coverage.png)
 
-**Finding 9 — Stale Entra account, already remediated** · Risk: **Low**
-`razan` was identified as having no recent qualifying activity during the access review documented above, and was subsequently removed from `hr-department`. **Recommendation:** none further required — already remediated as part of standing governance process.
+**Finding 9 — Stale Entra account, already remediated** · Risk: **Low** `razan` was identified as having no recent qualifying activity during the access review documented above, and was subsequently removed from `hr-department`. **Recommendation:** none further required — already remediated as part of standing governance process.
 
-**Finding 10 — Conditional Access coverage: partial enforcement** · Risk: **Medium**
-Only CA001 is fully enforced and verified live; CA002–CA004 remain report-only for the reasons documented in the Conditional Access section above. **Recommendation:** resolve the Intune enrollment gap blocking CA002; trigger CA003 and CA004 via a controlled VPN test, then enforce once genuine triggers are captured.
+**Finding 10 — Conditional Access coverage: partial enforcement** · Risk: **Medium** Only CA001 is fully enforced and verified live; CA002–CA004 remain report-only for the reasons documented in the Conditional Access section above. **Recommendation:** resolve the Intune enrollment gap blocking CA002; trigger CA003 and CA004 via a controlled VPN test, then enforce once genuine triggers are captured.
 
 ### Audit conclusion
 
@@ -355,7 +336,7 @@ Admin consent was granted for both. Application permissions like `User.Read.All`
 
 ### Part 2 — Building a real, live application
 
-![Non-human identity flow](../diagrams/nonhuman_identity_flow.png)
+![Non-human identity flow](diagrams/nonhuman_identity_flow.png)
 
 A dedicated resource group (`fashilhack-webapp-rg`) was created, followed by an Azure App Service (free F1 tier, Linux, Node 24 LTS). The first deployment attempt failed with a quota error (`Current Limit (Total VMs): 0`) — a known limitation of a pure Free Trial subscription, not eligible for quota increases. Resolved by upgrading the subscription (a status change, confirmed via the billing page showing `$0.00` amount due both before and after), which correctly initialized the App Service quota.
 
@@ -375,26 +356,29 @@ A live SSH session was opened directly inside the running App Service container.
 
 ### Evidence
 
-> 📌 **`permission_for_app_set_and_granted_permission.png`** — App registration showing both `User.Read` (Delegated) and `User.Read.All` (Application) permissions, each with "Granted for fashilhack" confirmed.
-> Save to: `screenshots/06-non-human-identity/permission_for_app_set_and_granted_permission.png`
+![App registration permissions granted](screenshots/06-non-human-identity/permission_for_app_set_and_granted_permission.png) _App registration showing both `User.Read` (Delegated) and `User.Read.All` (Application) permissions, each with "Granted for fashilhack" confirmed._
 
-> 📌 **`create_web_app_and_app_created.png`** — The Create Web App form (resource group, name, Node 24 runtime) and the successful deployment confirmation.
-> Save to: `screenshots/06-non-human-identity/create_web_app_and_app_created.png`
+![Resource group created](screenshots/06-non-human-identity/create-resource-group.png) _The dedicated `fashilhack-webapp-rg` resource group._
 
-> 📌 **`web_page_it_showing.png`** — The live default App Service page at its real public URL.
-> Save to: `screenshots/06-non-human-identity/web_page_it_showing.png`
+![Create Web App form](screenshots/06-non-human-identity/create-web-app.png) ![Web App created confirmation](screenshots/06-non-human-identity/app-created.png) _The Create Web App form (resource group, name, Node 24 runtime) and the successful deployment confirmation._
 
-> 📌 **`redirect_to_microsoft_signin.png`** — The real redirect to the Microsoft sign-in page when accessing the app unauthenticated.
-> Save to: `screenshots/06-non-human-identity/redirect_to_microsoft_signin.png`
+![Live default App Service page](screenshots/06-non-human-identity/web_page_it_showing.png) _The live default App Service page at its real public URL._
 
-> 📌 **`managed_identity_principal_id.png`** — The managed identity's Object (principal) ID, with the portal's note that no credentials need to be stored in code.
-> Save to: `screenshots/06-non-human-identity/managed_identity_principal_id.png`
+![Auth configuration for the web app](screenshots/06-non-human-identity/auth-config-for-webapp.png) ![Authentication provider created](screenshots/06-non-human-identity/auth-created.png) _App Service Authentication configured with a dedicated app registration, Microsoft as the identity provider._
 
-> 📌 **`storage_blob_data_reader_role.png`** — Role assignment screen confirming Storage Blob Data Reader granted to the App Service managed identity.
-> Save to: `screenshots/06-non-human-identity/storage_blob_data_reader_role.png`
+![Redirect to Microsoft sign-in for unauthenticated visitor](screenshots/06-non-human-identity/redirect-to-microsoft-signin.png) _The real redirect to the Microsoft sign-in page when accessing the app unauthenticated._
 
-> 📌 **`token_fetch_and_storage_read.png`** — The full SSH session: the `curl` command fetching a real token, and the subsequent authenticated XML response listing the real uploaded file. The single most important pair of screenshots in this section.
-> Save to: `screenshots/06-non-human-identity/token_fetch_and_storage_read.png`
+![System-assigned managed identity principal ID](screenshots/06-non-human-identity/managed-identity-principal-id.png) _The managed identity's Object (principal) ID, with the portal's note that no credentials need to be stored in code._
+
+![Storage account created](screenshots/06-non-human-identity/create-storage-account.png) ![Storage account confirmed](screenshots/06-non-human-identity/storage-created.png) _The dedicated storage account for the application's test data._
+
+![Blob container created](screenshots/06-non-human-identity/create-blob-container.png) ![Test file uploaded](screenshots/06-non-human-identity/upload-test-file.png) _The `test-data` container and one real test file uploaded._
+
+![Storage Blob Data Reader role assigned](screenshots/06-non-human-identity/storage-blob-data-reader-role.png) _Role assignment screen confirming Storage Blob Data Reader granted to the App Service managed identity._
+
+![SSH session opened inside the running App Service](screenshots/06-non-human-identity/open-ssh-session.png) _A live SSH session opened directly inside the running App Service container._
+
+![Access token fetched via the managed identity](screenshots/06-non-human-identity/fetch-access-token.png) ![Storage read authenticated with that token](screenshots/06-non-human-identity/read-storage-with-token.png) _The full SSH session: the `curl` command fetching a real token, and the subsequent authenticated XML response listing the real uploaded file. The single most important pair of screenshots in this section._
 
 ---
 
@@ -402,7 +386,7 @@ A live SSH session was opened directly inside the running App Service container.
 
 **The bridge connecting the on-prem domain and the Entra tenant — Cloud Sync, Password Hash Sync, and a genuine on-premises application published to the internet through Entra Private Network, protected by the Conditional Access policy already built above.**
 
-![Hybrid bridge](../diagrams/hybrid_bridge_flow.png)
+![Hybrid bridge](diagrams/hybrid_bridge_flow.png)
 
 ### Part A — Cloud Sync
 
@@ -429,26 +413,27 @@ Three distinct, real issues were encountered and resolved: a network segmentatio
 
 ### Evidence
 
-> 📌 **`cloudsync-scoping-before-after.png`** — The OU scoping filter configuration: the incorrect version (silently matched zero objects) and the corrected version, as a before/after pair.
-> Save to: `screenshots/07-hybrid-identity/cloudsync-scoping-before-after.png`
+![Cloud Sync agent downloaded to DC01](screenshots/07-hybrid-identity/cloudsync-agent-download.png) ![Cloud Sync agent active](screenshots/07-hybrid-identity/cloudsync-agent-active.png) _The Cloud Sync agent installed and shown active on DC01._
 
-> 📌 **`sync-success-zero-matches.png`** — The provisioning summary showing a reported "success" state alongside zero synced objects — the evidence behind the instructive failure mode described above.
-> Save to: `screenshots/07-hybrid-identity/sync-success-zero-matches.png`
+![OU scoping filter — incorrect, zero matches](screenshots/07-hybrid-identity/cloudsync-scope-initial.png) ![OU scoping filter — corrected](screenshots/07-hybrid-identity/cloudsync-scope-corrected.png) _The OU scoping filter configuration: the incorrect version (silently matched zero objects) and the corrected version, as a before/after pair._
 
-> 📌 **`synced-users-source-adds.png`** — `awarsame` and `fhassan`'s profiles in the Entra admin center, showing `Source: Windows Server AD`.
-> Save to: `screenshots/07-hybrid-identity/synced-users-source-adds.png`
+![Provisioning summary — success reported, zero objects synced](screenshots/07-hybrid-identity/cloudsync-verify-step1.png) _The provisioning summary showing a reported "success" state alongside zero synced objects — the evidence behind the instructive failure mode described above._
 
-> 📌 **`password-hash-sync-signin.png`** — `awarsame` successfully signing into `myaccount.microsoft.com` using her on-prem AD password.
-> Save to: `screenshots/07-hybrid-identity/password-hash-sync-signin.png`
+![Provisioning summary after the scoping fix](screenshots/07-hybrid-identity/cloudsync-verify-step2.png) _The provisioning summary after correcting the scoping filter to the real distinguished name._
 
-> 📌 **`private-network-connector-active.png`** — The Private Network connector's health status on DC01, showing `Status: Active`.
-> Save to: `screenshots/07-hybrid-identity/private-network-connector-active.png`
+![OU distinguishedName checked directly in AD](screenshots/07-hybrid-identity/check-ou-distinguishedname.png) _`Get-ADOrganizationalUnit` output confirming the real distinguished name — the root-cause diagnosis behind the fix._
 
-> 📌 **`app-publish-config-hostname-fix.png`** — The application publish configuration screen, including the corrected Internal URL using `kali.fh.local`.
-> Save to: `screenshots/07-hybrid-identity/app-publish-config-hostname-fix.png`
+![awarsame and fhassan synced, Source: Windows Server AD](screenshots/07-hybrid-identity/synced-users-source-adds.png) _`awarsame` and `fhassan`'s profiles in the Entra admin center, showing `Source: Windows Server AD`._
 
-> 📌 **`authorized-vs-denied-access.png`** — Side-by-side: `awarsame`'s successful sign-in and page load, and `razan`'s `AADSTS50105` denial. The single clearest proof of enforced access assignment in this build.
-> Save to: `screenshots/07-hybrid-identity/authorized-vs-denied-access.png`
+![awarsame signing in with her on-prem password](screenshots/07-hybrid-identity/password-hash-sync-signin.png) _`awarsame` successfully signing into `myaccount.microsoft.com` using her on-prem AD password._
+
+![Private Network connector downloaded to DC01](screenshots/07-hybrid-identity/privatenet-connector-download.png) ![Private Network connector active](screenshots/07-hybrid-identity/privatenet-connector-active.png) _The Private Network connector's health status on DC01, showing `Status: Active`._
+
+![On-prem application connected and published](screenshots/07-hybrid-identity/app-connected-onprem.png) _The application publish configuration screen, including the corrected internal hostname._
+
+![awarsame prompted for consent](screenshots/07-hybrid-identity/consent-request-awarsame.png) ![Admin consent granted](screenshots/07-hybrid-identity/grant-admin-consent.png) _The one-time admin consent prompt and grant, resolving the final access blocker._
+
+![awarsame — authorized access, page loads](screenshots/07-hybrid-identity/authorized-access-granted.png) ![razan — AADSTS50105, access denied](screenshots/07-hybrid-identity/denied-access-non-it-user.png) _Side-by-side: `awarsame`'s successful sign-in and page load, and `razan`'s `AADSTS50105` denial. The single clearest proof of enforced access assignment in this build._
 
 ---
 
@@ -456,7 +441,7 @@ Three distinct, real issues were encountered and resolved: a network segmentatio
 
 This build is one continuous identity story, not a series of disconnected exercises. Foundation established who should have access and why. On-prem AD proved the same least-privilege pattern natively and automated the lifecycle around it. Conditional Access layered enforcement on top of that access model. Access Reviews proved access could be taken away again, not just granted. The Security Audit stepped back and reviewed the whole environment honestly, including what wasn't yet finished. Non-Human Identity extended the same discipline to a machine identity. Hybrid Identity closed the loop, connecting the on-prem and cloud halves and proving a real user, a real credential, and a real access decision all carried through correctly end to end.
 
-A small number of genuinely open items remain, tracked rather than hidden: the on-prem password minimum length, two stale on-prem accounts, and three Conditional Access policies still pending a real triggering event. None of these represent unknown risk  they represent known, scoped, low-effort next steps, which is itself the point of running an honest audit in the first place.
+A small number of genuinely open items remain, tracked rather than hidden: the on-prem password minimum length, two stale on-prem accounts, and three Conditional Access policies still pending a real triggering event. None of these represent unknown risk — they represent known, scoped, low-effort next steps, which is itself the point of running an honest audit in the first place.
 
 ### Suggested next steps
 
