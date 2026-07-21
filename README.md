@@ -1,18 +1,23 @@
 # FashilHack Identity & Access Management Project
 
-A complete Microsoft Entra ID identity and access management environment, built end-to-end for a fictional organization — least-privilege administrative delegation, enforced Conditional Access, hybrid identity connecting on-premises Active Directory to the cloud, non-human identity and managed identity governance, access reviews, and synthesized security reporting.
+**A real Microsoft Entra ID environment, built from nothing — and broken on purpose along the way, so it could be fixed for real.**
 
-Built as one continuous, real environment rather than a set of disconnected exercises — including the real errors encountered along the way (a licensing wall, an accidental permanent lockout, a scoping typo, a hardcoded static IP, a subscription quota limit) and how each was actually diagnosed and resolved.
+Most identity security portfolios show you the finished configuration. This one shows the whole thing: an organization designed from scratch with least-privilege access at every layer, a Conditional Access framework tested and enforced against real sign-ins, an on-premises Active Directory connected live to the cloud, a working non-human identity that actually authenticates and reads real data with zero stored passwords and every real mistake that happened getting there, diagnosed and fixed the way it actually happens in production, not edited out to look clean.
 
-## What's in this repo
+**Read the full build:** [`CASE-STUDY.md`](CASE-STUDY.md)
 
-- **[PROJECT.md](PROJECT.md)** — the full technical write-up: every phase of the build, the reasoning behind each design decision, the real obstacles encountered, and how each was resolved.
-- **`/screenshots`** — evidence referenced throughout PROJECT.md.
+## What's actually in here
 
-## Skills demonstrated
+- Least-privilege administrative delegation, scoped to the department it belongs to
+- Four Conditional Access policies, validated before enforcement, one already live and verified with a real MFA challenge
+- Hybrid identity connecting on-premises Active Directory to Entra ID, including a real scoping bug that let a sync report success while matching nothing
+- A managed identity that genuinely authenticates and reads real data — no password, anywhere, ever
+- Access reviews that catch real stale accounts, and a security report that says so honestly
 
-Microsoft Entra ID administration · Conditional Access policy design · hybrid identity (Cloud Sync, Application Proxy) · non-human identity and managed identities · access reviews and governance · security audit reporting · Active Directory and PowerShell automation · least-privilege access design
+## Evidence
 
-## Status
+Every claim above is backed by a real screenshot in `/screenshots`, referenced directly in the write-up not asserted without proof.
 
-Five of seven build phases fully complete and verified. Two items remain openly in progress (three Conditional Access policies awaiting real-world trigger events, and a partially configured Seamless SSO feature) — documented honestly in PROJECT.md rather than hidden.
+## Where this stands right now
+
+Five of seven build phases are fully done and verified. Two are genuinely still open — stated plainly in the write-up, not hidden, because a portfolio that only shows success isn't a believable one.

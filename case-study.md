@@ -85,6 +85,7 @@ A delegated permission scenario was deliberately tested rather than assumed to w
 Real, working PowerShell automation against Active Directory objects; correct organizational unit and group design reflecting a genuine departmental structure; a delegation model that was tested to failure in the negative case (HR) as well as the positive case (IT), which is the only way to actually confirm a boundary exists rather than assume it from configuration alone; and network segmentation reasoning grounded in function rather than convenience.
 
 ### Definition of Done
+
 - Domain controller and workstation operational within a functionally segmented network
 - IT and HR organizational units created, populated with real test accounts
 - All three lifecycle scripts (provision, role-change, offboard) tested successfully against real accounts
