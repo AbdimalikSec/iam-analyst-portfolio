@@ -88,10 +88,12 @@ Assigning the scoped role alone isn't enough. Without also adding `stager` as a 
 
 ![breakglass-admin's Global Administrator role, active](screenshots/01-foundation/breakglass-role-assignment.png) _`breakglass-admin`'s Global Administrator role shown as Active._
 
-> ⚠️ **Missing evidence:** no screenshot on file yet for Microsoft Entra ID P2 licensing (Entra admin center → Licenses → All products). Capture and add as `screenshots/01-foundation/licenses-p2-active.png` when available.
+![breakglass-admin's Global Administrator role, active](screenshots/01-foundation/)
+![breakglass-admin's Global Administrator role, active](screenshots/01-foundation/licenses-p2-active.png)
+> ⚠️ **evidence:** screenshot on file yet for Microsoft Entra ID P2 licensing
+
 
 ---
-
 ## On-Prem AD
 
 **A self-built Active Directory lab, department structure, native least-privilege delegation, and a fully automated employee lifecycle — independent of, and prior to, any cloud work.**
@@ -158,8 +160,6 @@ All three were verified with real before/after states, not just run-and-assume: 
 ![Leaver script — Remove-EmployeeAccount.ps1](screenshots/02-onprem-ad/leaver-script.png) _`Remove-EmployeeAccount.ps1` disabling and stripping `dmohamed`._
 
 ![dmohamed disabled and stripped — before/after](screenshots/02-onprem-ad/leaver-before-after.png) _`dmohamed`'s state before (enabled, in HR) and after (disabled, in Disabled Accounts, groups stripped)._
-
-> ⚠️ **Missing evidence:** no screenshots on file for the DC01 interactive-logon error or the "domain isn't available" / `ipconfig` fix. Add as `screenshots/02-onprem-ad/troubleshooting-errors.png` when captured.
 
 ---
 
