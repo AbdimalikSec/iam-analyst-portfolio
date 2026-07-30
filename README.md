@@ -1,8 +1,8 @@
 # FashilHack Identity & Access Management Build
 
-A complete Microsoft Entra ID identity and access management environment — built end to end for a real organizational structure, with hybrid identity, enforced Conditional Access, non-human identity governance, and continuous security reporting.
+A complete Microsoft Entra ID identity and access management environment built end to end for a real organizational structure, with hybrid identity, enforced Conditional Access, non-human identity governance, and continuous security reporting.
 
-![Live, authenticated managed identity reading real data from Azure Blob Storage](https://claude.ai/chat/screenshots/read_the_storage_using_that_token.png)
+![Live, authenticated managed identity reading real data from Azure Blob Storage](./screenshots/06-non-human-identity/read-storage-with-token.png)
 
 ## Highlights
 
@@ -15,7 +15,7 @@ A complete Microsoft Entra ID identity and access management environment — bui
 
 ## What's in this repo
 
-- **[BUILD_LOG.md](https://claude.ai/chat/BUILD_LOG.md)** — the full technical write-up: every phase of the build, the reasoning behind each decision, the real obstacles hit along the way, and exactly how each was diagnosed and resolved.
+- **[case-study.md]** — the full technical write-up: every phase of the build, the reasoning behind each decision, the real obstacles hit along the way, and exactly how each was diagnosed and resolved.
 - **`/screenshots`** — evidence referenced throughout the write-up.
 
 ## Skills demonstrated
@@ -26,4 +26,4 @@ A complete Microsoft Entra ID identity and access management environment — bui
 
 Most identity portfolios show that a checklist was followed. This one shows a real environment with real errors, real root-cause debugging, and honest documentation of what's still in progress. That's the actual, daily work of identity and access management.
 
-Full write-up: **[BUILD_LOG.md](https://claude.ai/chat/BUILD_LOG.md)**
+Full write-up: **[case-study.md](case-study.md)**
