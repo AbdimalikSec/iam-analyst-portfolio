@@ -68,8 +68,6 @@ Access is layered on top of that structure by person:
 - **razan** (HR) — regular user, intentionally no admin rights. Exists as a realistic test subject for later governance work.
 - **breakglass-admin** — a standing Global Administrator account that exists entirely outside the normal org chart, deliberately excluded from every Conditional Access policy, with credentials stored outside this tenant. Its purpose: guarantee there is always one account that can't be locked out by the tenant's own security policies in a misconfiguration scenario.
 
-![Access and delegation model](diagrams/delegation_model.png)
-
 ### The AU-membership trap
 
 Assigning the scoped role alone isn't enough. Without also adding `stager` as a **direct member** of `it-unit`, the role can manage the administrative unit's properties but not the individual users inside it — role scope and AU membership are two separate things that both have to be set correctly. This was deliberately tested and confirmed, not assumed.
